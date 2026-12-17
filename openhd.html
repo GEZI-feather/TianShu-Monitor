@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>凌渊计划 · OpenHD 地面接入</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#152f40;font:15px/1.6 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1180px;margin:auto;padding:0 32px}header{background:#102939;color:#fff;border-bottom:4px solid #29c5ae;padding:24px 0 35px}
+nav,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{padding-bottom:22px;border-bottom:1px solid #ffffff22;font-weight:600;letter-spacing:2px}nav span{color:#73e4cb}
+h1{margin:26px 0 0;font-size:32px;letter-spacing:1px}p{margin:4px 0;color:#aac1ce}
+#phase{color:#f1cf81;font-size:16px}#mode{letter-spacing:0;background:#204558;color:#9df7e0;padding:4px 14px;border-radius:4px}
+#deck{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(410px,100%),1fr));margin:28px 0 20px}
+article{background:white;border-radius:14px;box-shadow:0 6px 20px #1734480a;border:1px solid #d8e3e9;overflow:hidden;padding:24px}
+h2{font-size:23px;margin:0}small,.muted,footer{color:#536b7b}small{font-size:13px}.line{padding:19px 0;border-bottom:1px solid #e0e9ee}
+b{font-size:16px}em{font-size:13px;font-style:normal;font-weight:bold;padding:3px 10px;border-radius:6px;color:#596b7c;background:#edf2f7}
+.LIVE{background:#daf7ee;color:#00654e}.STALE{background:#ffebd4;color:#994204}
+.pipe{display:flex;gap:12px;align-items:center;margin:12px 0 8px;font:600 14px Consolas,monospace}
+i{flex:1;position:relative;display:block;height:3px;background:#d4e1e9;border-radius:2px}
+i.LIVE{background:#12a98c}i.STALE{background:repeating-linear-gradient(90deg,#ed9b43 0 7px,transparent 7px 13px)}
+i:after{content:"";position:absolute;right:0;top:-3px;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg);width:7px;height:7px}
+.value{font-size:24px;letter-spacing:-.5px;margin-right:4px}.stats{margin-top:15px;display:flex;gap:10px;justify-content:space-between}
+.stats span{display:block;font-weight:600;font-size:17px}aside{background:#f7fafb;border-left:4px solid #61869a;padding:16px 20px;color:#375265}
+footer{margin:20px auto;padding-bottom:15px}a{color:#006e65}#clock{font-family:Consolas,monospace}
+@media(max-width:600px){main{padding:0 14px}article{padding:17px}h1{font-size:24px}header{padding:15px 0 22px}nav{font-size:12px;padding-bottom:14px}#deck{margin-top:15px}.stats small{font-size:12px}}
+</style>
+<header><main><nav><div>凌渊计划　<span> /　GROUND</span></div><div id="mode">正在连接</div></nav>
+<div class="row"><h1>OpenHD 地面接入</h1><strong id="phase"></strong></div>
+<p>数字图传与飞控遥测分路监视　·　只读下行　·　ELRS 2.4 GHz 独立观测</p></main></header>
+<main><section id="deck"></section>
+<aside id="hint"></aside><footer class="row"><div>v1.2.0　前期开发试验阶段，大部分功能仍处于待测状态。</div><div><span id="clock"></span>　<a href="/status">状态 JSON ↗</a></div></footer></main>
+<script>
+const el=id=>document.getElementById(id), fmt=n=>n.toLocaleString("en-US");
+function lane(r,k,label,state,d){
+ const status={WAIT:"等待输入",STALE:"已中断",LIVE:k==="video"?"收到视频包":"收到心跳"}[state];
+ const n=r[k+"_sent"], extra=d.received ? "接收端 "+fmt(d.received[r.slot+"_"+k]) : "拒收 "+fmt(r[k+"_drop"]);
+ return '<div class="line"><div class="row"><b>'+label+'</b><em class="'+state+'">'+status+'</em></div>'+
+ '<div class="pipe">:'+r[k+'_in']+'<i class="'+state+'"></i>:'+r[k+'_out']+'</div>'+
+ '<div class="row muted"><div><b class="value">'+fmt(n)+'</b> 已发'+(k==="video"?"包":"帧")+'</div><small>'+extra+'</small></div></div>';
+}
+function card(r,d){
+ return '<article><div class="row"><h2>'+r.slot+'　'+(r.slot==="GM"?"母机":"子机")+'</h2><small>SYSID '+r.sysid+'　/　SSRC '+(r.locked_ssrc??"待锁定")+'</small></div>'+
+ lane(r,"video","H.264　/　RTP",r.video,d)+lane(r,"mav","ArduPilot　/　MAVLink",r.heartbeat,d)+
+ '<div class="stats">'+[["ELRS 接收强度",r.elrs_dbm==null?"无数据":r.elrs_dbm+" dBm"],["序号缺口",r.gaps],["图传恢复",r.recoveries],["发送错误",r.send_errors]].map(([k,v])=>'<div><small>'+k+'</small><span>'+v+'</span></div>').join("")+'</div></article>';
+}
+async function poll(){
+ try{
+  const res=await fetch("/status",{cache:"no-store",signal:AbortSignal.timeout(1800)});
+  if(!res.ok) throw Error();
+  const d=await res.json(),demo=d.source==="synthetic";
+  el("mode").textContent=demo?"本机模拟 · 24 秒循环":"本机 UDP · 来源需核实";
+  el("phase").textContent=d.phase||"仅显示输入状态";
+  el("deck").innerHTML=d.routes.map(r=>card(r,d)).join("");
+  el("hint").textContent=(demo?"合成测试卡与心跳经本机 UDP 转发。接收端独立计数，刷新时可能略有差异。":"已发计数仅表示系统接受发送请求。请在目标端确认收包与解码。")+"视频包超过 2 秒、飞控心跳超过 3 秒未更新时分别标为中断。收到视频包不代表画面可解码。";
+  el("clock").textContent=new Date().toLocaleTimeString("zh-CN",{hour12:false});
+ }catch{el("mode").textContent="监视服务离线";el("deck").replaceChildren();el("phase").textContent="";el("clock").textContent="";el("hint").textContent="已清除旧状态，正在重新连接。"}
+ setTimeout(poll,450);
+}poll();
+</script></html>

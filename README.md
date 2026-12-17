@@ -2,15 +2,25 @@
 
 # 凌渊计划，一种子母机空中信号中继系统
 
-**[下载源码](https://github.com/GEZI-feather/TianShu-Monitor/archive/refs/tags/v1.1.0.zip)　·　[操作指南](docs/guide.md)　·　[中继协议](protocols/README.md)　·　[模型下载](hardware/D01/README.md)　·　[硬件接入](hardware/README.md)　·　[更新记录](CHANGELOG.md)**
+**[OpenHD 接入](docs/openhd.md)　·　[下载源码](https://github.com/GEZI-feather/TianShu-Monitor/archive/refs/tags/v1.2.0.zip)　·　[操作指南](docs/guide.md)　·　[中继协议](protocols/README.md)　·　[模型下载](hardware/D01/README.md)　·　[硬件接入](hardware/README.md)　·　[更新记录](CHANGELOG.md)**
 
 > [!IMPORTANT]
 > **此系统正处于前期开发试验阶段。大部分功能仍处于待测状态。**  
 > 当前可在电脑上演示虚拟绑定、检测信号上行、遥测与图像经母机进程回传。真实 ELRS 2.4 GHz 空口绑定、遥控转发、无线图传、空中两跳性能均待测。请勿将展台用作飞行控制设备。
 
-凌渊计划研究地面站如何通过一架母机，接收三架子机各自的链路状态和画面。当前版本使用三个本机进程复现通信过程。你可以轮流选中 **S01、S02、S03**，观察脉冲是否到达指定子机、图像是否来自当前会话，以及某条通道中断时另一条能否继续工作。
+凌渊计划研究地面站如何通过一架母机，接收三架子机各自的链路状态和画面。虚拟绑定展台使用三个本机进程复现通信过程。你可以轮流选中 **S01、S02、S03**，观察脉冲是否到达指定子机、图像是否来自当前会话，以及某条通道中断时另一条能否继续工作。
 
-## 第一次运行
+## OpenHD 地面接入　·　v1.2.0
+
+**只看演示**　在安装 Python 3.12 x64 的 Windows 上双击 `run-openhd.cmd`。首次安装依赖需联网或自备 wheels。浏览器每 24 秒循环一次，先断开 S01 图传，再断开 GM 心跳。观察另一条通道继续计数，以及恢复后接收端是否重新收包。
+
+**接收已有下行**　使用 [独立配置](configs/openhd.example.json) 连接同机 OpenHD Ground。视频通过 H.264/RTP 逐包转发给本机播放器。遥测只转发通过来源检查的六类 MAVLink 帧。ELRS 2.4 GHz 强度由可选 USB 采集文件单独提供。程序不向飞控回发指令。
+
+![OpenHD 地面接入的浏览器实测截图，输入为两路合成样本](docs/images/openhd.png)
+
+[配置、播放与失流判据](docs/openhd.md) · [分路和异常测试](tests/test_openhd.py) · [接收端解码复验](tests/check_h264.py)
+
+## 第一次运行虚拟绑定展台
 
 在 Windows x64 上安装 Python 3.12 x64，解压源码，双击 **`run-demo.cmd`**。首次启动会创建独立环境并安装依赖。浏览器打开 [本机中继实验台](http://127.0.0.1:8767/binding)，无需接收机、摄像头或开发板。
 
@@ -34,7 +44,7 @@ flowchart LR
     R --- S["S01 · S02 · S03"]
 ```
 
-| 数据 | v1.1.0 的行为 | 可观察的结果 |
+| 数据 | v1.2.0 的行为 | 可观察的结果 |
 |---|---|---|
 | 检测脉冲 | 按当前绑定对象发送随机编号，原路回读 | 机号、编号、本机进程往返毫秒数 |
 | 图像 | 转发测试卡或本地 MP4 / AVI 的抽样帧 | 帧号、CRC32、累计有效帧数和 JPEG 字节数 |
@@ -69,6 +79,7 @@ flowchart LR
 | 范围 | 状态 | 依据 |
 |---|---|---|
 | 三个虚拟端点轮换绑定、独立图传与遥测、断流恢复 | 软件通过 | [展台用例](elrs_demo/test_exhibit.py) · [转发用例](tests/test_forwarding.py) |
+| OpenHD 格式的本机 UDP 转发 | 软件通过 | 两路共 140 包逐字节一致，接收端解码 20 帧合成测试卡。OpenHD 设备接入待测 |
 | USB 文件读取、异常解析、断开重连 | 软件通过 | [桥接测试](tests/test_bridge.py)，串口由测试输入模拟 |
 | ESP32-S3 固件 | 已编译，实物待测 | [解析器测试](tests/decoder.cpp) · [台架计划](docs/bench.md) |
 | 外观模型 | 几何复核通过 | 两种文件均为 67 个有效实体，未检出体积重叠 |

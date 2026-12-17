@@ -4,3 +4,4 @@ elrs_demo/upstream/** -text
 *.FCStd binary
 *.step -text
 *.png binary
+*.h264 binary

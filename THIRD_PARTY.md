@@ -8,3 +8,9 @@ D01 外观的 FreeCAD 文件、STEP 交换件、造型规格、重建代码与�
 - [Lupa](https://github.com/scoder/lupa) 2.8 与 Lua 5.2、[NumPy](https://github.com/numpy/numpy) 2.5.5、[OpenCV](https://github.com/opencv/opencv-python) headless 5.1.0.95、[pySerial](https://github.com/pyserial/pyserial) 3.5 由用户环境安装。各组件与其二进制依赖适用各自发布包内的许可和声明。
 - [Arduino-ESP32](https://github.com/espressif/arduino-esp32/releases/tag/3.3.12)、ESP-IDF 与 Arduino CLI 为外部构建依赖。固件二进制另供实验复验。该源码包不分发工具链、原厂 SDK、私有工程、设备配置或生产凭据。
 - CRSF 字段定义参考 [TBS CRSF specification](https://github.com/tbs-fpv/tbs-crsf-spec/blob/main/crsf.md)。解析器独立实现。
+
+## OpenHD 地面接入
+
+- [OpenHD](https://github.com/OpenHD/OpenHD) 是外部输入来源。项目独立实现 UDP 适配，没有打包 OpenHD 或 QOpenHD 程序。
+- [pymavlink](https://github.com/ArduPilot/pymavlink) 2.4.50、[fastcrc](https://github.com/overcat/fastcrc) 0.5.0 和 [lxml](https://github.com/lxml/lxml) 6.2.1 由用户环境安装，各自许可与通知见对应发行包。使用 ardupilotmega 方言解析报文。
+- configs/pattern.h264 为本项目制作的 320 × 180 静态色卡，由 OpenCV 绘制、PyAV 调用 libx264 编码。源码包不分发编码器。

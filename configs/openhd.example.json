@@ -1,0 +1,11 @@
+{
+  "http": 8784,
+  "routes": [
+    {
+      "slot": "GM", "sysid": 1,
+      "video_in": 5600, "video_out": 15600,
+      "pt": 96, "ssrc": null,
+      "mav_in": 14550, "mav_out": 15550
+    }
+  ]
+}
