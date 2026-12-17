@@ -1,5 +1,11 @@
 # ts-monitor/1.0 数据契约
 
+## 本机转发接口 v1.1
+
+GET /api/binding/state 读取当前会话，浏览器轮询驱动取样。POST /api/binding/action 校验同源与本次进程票据，仅接受固定的 action、slot 两个字段。scan 对应空 slot，其余操作使用 S01、S02、S03。bind、unbind、pulse、pause、resume 分别控制虚拟绑定、解绑、检测与整条链路。video_on、video_off、telemetry_on、telemetry_off 只控制当前绑定会话的转发。操作均限定在本机服务。
+
+sample.jpeg 为 Base64 JPEG 或空值。sample.source 为 synthetic 或 file。sample.crc 为通过验证的 JPEG 的八位十六进制 CRC32。forwarding 返回视频和遥测开关、递增序号、成功遥测数、拒收数、主动跳过帧数和本机脉冲往返时间。usb 单列四个接收点的新鲜观测，不填入虚拟遥测。[验证方法](../docs/validation.md)
+
 ## 来源与方向
 
 | 来源 | 去向与行为 |

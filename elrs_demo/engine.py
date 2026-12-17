@@ -6,10 +6,13 @@ import os
 import secrets
 import threading
 import time
+import zlib
 from collections import deque
+from .forwarding import Forwarder, Clip, observations
 
 NODES = ("S01", "S02", "S03")
-ACTIONS = ("scan", "bind", "unbind", "pause", "resume", "pulse")
+CHANNEL_ACTIONS = ("video_on","video_off","telemetry_on","telemetry_off")
+ACTIONS = ("scan", "bind", "unbind", "pause", "resume", "pulse", *CHANNEL_ACTIONS)
 ASLEEP = dict(nodes={}, selected=None, paused=False, sample=None, relayed_bytes=0,
               relayed_frames=0, events=[], relay_pid=None, endpoint_pid=None, echo=None)
 
@@ -34,10 +37,12 @@ def test_picture(slot, number):
     return jpg.tobytes()
 
 
-def endpoints(pipe):
+def endpoints(pipe, video=None, usb=None):
     from .simulator import VirtualRadio
     radios, inventory = {}, {}
     selected, frame, echo = None, 0, None
+    session = None
+    clip = Clip(video) if video else None
     try:
         while True:
             action, slot, marker = pipe.recv()
@@ -58,6 +63,7 @@ def endpoints(pipe):
                 elif selected is None:
                     inventory[slot] = radios[slot].bind(slot)
                     selected, frame, echo = slot, 0, None
+                    session = secrets.token_hex(12)
             elif action == "unbind":
                 if selected != slot:
                     error = "所选子机未绑定"
@@ -65,6 +71,9 @@ def endpoints(pipe):
                     radios[slot] = VirtualRadio()
                     inventory[slot] = radios[slot].discover()
                     selected, echo = None, None
+                    session = None
+                    if clip:
+                        clip.close()
             elif action == "pulse":
                 if selected != slot:
                     error = "检测对象与已绑定子机不一致"
@@ -72,19 +81,25 @@ def endpoints(pipe):
                     echo = dict(slot=slot, marker=marker)
             elif action == "sample" and selected:
                 frame += 1
+                jpg = clip.next_frame() if clip else test_picture(selected,frame)
                 sample = dict(slot=selected, number=frame, values=radios[selected].sensors(),
-                              jpeg=test_picture(selected, frame))
+                              jpeg=jpg, session=session, crc=zlib.crc32(jpg) if jpg else None,
+                              source="file" if clip else "synthetic")
             pipe.send(dict(nodes=inventory, selected=selected, sample=sample,
+                           session=session, usb=observations(usb),
                            endpoint_pid=os.getpid(), error=error, echo=echo))
     except (EOFError, BrokenPipeError):
         pass
     finally:
+        if clip:
+            clip.close()
         pipe.close()
 
 
 def relay(ground, child):
     paused = False
-    frames = volume = 0
+    stream = Forwarder()
+    session = None
     events = deque(maxlen=10)
     state = dict(ASLEEP)
     try:
@@ -95,33 +110,53 @@ def relay(ground, child):
                 break
             error = None
             state["sample"] = None
-            if action in ("pause", "resume"):
+            if action in CHANNEL_ACTIONS:
+                if not state["selected"] or slot != state["selected"]:
+                    error = "请先绑定对应的子机"
+                else:
+                    channel, enabled = action.split("_")
+                    setattr(stream, channel, enabled=="on")
+            elif action in ("pause", "resume"):
                 if not state["selected"] or slot != state["selected"]:
                     error = "绑定对象已变化"
                 else:
                     paused = action == "pause"
+                    if paused:
+                        state["echo"] = None
+                        stream.rtt = None
             elif action == "sample" and paused:
                 pass
             elif action == "pulse" and paused:
                 error = "中继已暂停"
             elif action in ("scan", "sample", "bind", "unbind", "pulse"):
                 previous = state["selected"]
+                start = time.perf_counter()
                 child.send((action, slot, marker))
                 if not child.poll(5):
                     raise TimeoutError("子机进程无回执")
-                state.update(child.recv())
+                returned = child.recv()
+                returned_session = returned.pop("session")
+                if action not in ("bind","unbind") and (returned["selected"]!=previous or returned_session!=session):
+                    raise RuntimeError("子机回读会话不匹配")
+                state.update(returned)
                 error = state.pop("error")
                 if action == "unbind" and not error:
                     paused = False
                 if state["selected"] != previous:
-                    frames = volume = 0
+                    stream = Forwarder()
+                    session = returned_session
+                if action=="pulse" and not error:
+                    if state["echo"] != dict(slot=slot,marker=marker):
+                        raise RuntimeError("检测回读不匹配")
+                    stream.pulses += 1
+                    stream.rtt = round((time.perf_counter()-start)*1000,3)
                 sample = state["sample"]
                 if sample:
-                    frames += 1
-                    volume += len(sample["jpeg"])
+                    state["sample"] = stream.accept(sample,state["selected"],session)
             if action != "sample" and not error:
                 events.append(dict(at=time.strftime("%H:%M:%S"), action=action, slot=slot))
-            state.update(paused=paused, relayed_frames=frames, relayed_bytes=volume,
+            state.update(paused=paused, relayed_frames=stream.frames, relayed_bytes=stream.volume,
+                         forwarding=stream.report(),
                          relay_pid=os.getpid(), events=list(events))
             ground.send((error, state))
     except (EOFError, BrokenPipeError):
@@ -132,7 +167,8 @@ def relay(ground, child):
 
 
 class Exhibit:
-    def __init__(self):
+    def __init__(self, video=None, usb=None):
+        self.video, self.usb = video, usb
         self.lock = threading.Lock()
         self.pipe = None
         self.workers = []
@@ -143,7 +179,7 @@ class Exhibit:
         uplink, endpoint = ctx.Pipe()
         self.pipe = ground
         try:
-            for target, args in [(endpoints, (endpoint,)), (relay, (middle, uplink))]:
+            for target, args in [(endpoints, (endpoint,self.video,self.usb)), (relay, (middle, uplink))]:
                 proc = ctx.Process(target=target, args=args, daemon=True)
                 proc.start()
                 self.workers.append(proc)
@@ -196,6 +232,10 @@ class Exhibit:
             if action == "pulse" and state.get("echo") != dict(slot=slot, marker=marker):
                 raise RuntimeError("子机返回的检测编号不匹配")
             sample = state["sample"]
-            if sample:
+            if sample and sample.get("jpeg"):
                 sample["jpeg"] = base64.b64encode(sample["jpeg"]).decode("ascii")
+            if state.get("usb") is not None:
+                now = time.time()
+                state["usb"] = {} if state["paused"] else {
+                    k:v for k,v in state["usb"].items() if now-3 < v["at"] <= now}
             return state

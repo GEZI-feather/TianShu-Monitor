@@ -1,3 +1,6 @@
 elrs_demo/upstream/** -text
 *.py -text
 *.json -text
+*.FCStd binary
+*.step -text
+*.png binary

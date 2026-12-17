@@ -19,9 +19,9 @@ if exist "wheels\" (
 )
 :run
 if /i "%~1"=="--test" (
-  "%PY%" -m unittest -v tests.test_bridge elrs_demo.test_exhibit
+  "%PY%" -m unittest -v tests.test_bridge elrs_demo.test_exhibit tests.test_forwarding
 ) else (
-  "%PY%" -m elrs_demo --open
+  "%PY%" -m elrs_demo --open %*
 )
 exit /b %errorlevel%
 :missing

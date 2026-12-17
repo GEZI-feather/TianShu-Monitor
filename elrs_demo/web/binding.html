@@ -1,22 +1,47 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>天枢 · 中继演示台</title><link rel="stylesheet" href="/binding.css"><script defer src="/binding.js"></script></head>
-<body><header><strong><i></i>凌渊天枢</strong><span>地面站 / 中继演示台</span></header>
-<main><div class="head"><div><h1>中继演示台</h1><p>ExpressLRS 官方 CRSF 模拟器 · 本机进程通信 · OpenCV 测试画面</p></div>
-<button id="scan" disabled>发现设备</button></div>
-<section class="route" aria-label="通信路径"><div><small>GCS</small><h2>地面站</h2><span id="ground">连接服务中</span></div><em>⇄</em>
-<div><small>M01</small><h2>母机中继</h2><span id="relay">等待发现</span></div><em>⇄</em>
-<div><small id="slot">S01</small><h2>虚拟收发端</h2><span id="end">等待发现</span></div></section>
-<div class="layout"><section><div class="title"><h2>设备绑定</h2><span id="count">0 个端点</span></div>
-<div class="tabs" id="nodes" aria-label="选择子机"></div><dl><div><dt>发射端</dt><dd id="tx">—</dd></div><div><dt>TX UID</dt><dd id="txuid">—</dd></div>
-<div><dt>接收端</dt><dd id="rx">—</dd></div><div><dt>RX UID</dt><dd id="rxuid">—</dd></div></dl>
+<title>凌渊计划，一种子母机空中信号中继系统</title><link rel="stylesheet" href="/binding.css"><script defer src="/binding.js"></script></head>
+<body><header><nav><strong><svg width="35" height="32" viewBox="0 0 42 32" aria-hidden="true"><path fill="white" d="M8 2h7L9 24h9l-2 6H0z"/><path fill="#54d7ff" d="M16 2h7l2 9 7-9h9L26 19l-3 11h-6l3-12z"/><path fill="#ff755d" d="M31 24h7l-4 6h-7z"/></svg>凌渊计划</strong><span>中继实验台</span><span class="version">v1.1.0　/　前期开发试验</span></nav></header>
+<main>
+<section class="hero">
+<div class="intro"><div class="eyebrow">LINGYUAN　 /　 AIRBORNE RELAY</div>
+<h1>子母机空中信号中继系统</h1>
+<p>本机仿真 · ELRS 2.4 GHz　<span>大部分功能仍处于待测状态</span></p>
+<button id="scan" disabled>发现设备</button> <button class="ghost" id="guide">操作指南 ↗</button></div>
+<figure><img src="/relay.png" alt="凌渊 LY 中继器外观模型"><figcaption>D01　/　FreeCAD 渲染</figcaption></figure>
+</section>
+<dialog id="help"><form method="dialog"><button class="secondary">关闭</button></form><h2>如何验证一次中继</h2>
+<ol><li>点击发现设备，选择 S01、S02 或 S03。每次绑定一架虚拟子机。</li>
+<li>绑定后比对 TX 与 RX 的 UID。发送检测脉冲，检查子机返回的编号。</li>
+<li>单独关闭图传，观察遥测计数。重新开启图传，画面应从新帧继续。</li>
+<li>暂停中继时，画面清空且检测脉冲禁用。先恢复再解绑，或直接解绑切换子机。</li></ol>
+<p>绑定与脉冲仅在本机进程间传递。未接无线设备。独立 USB 观测只显示采集文件中的新鲜读数。</p></dialog>
+<section class="route" aria-label="通信路径">
+<div><i>01</i><div><small>GCS</small><h2>地面站</h2><span id="ground">连接服务中</span></div></div>
+<em><span>检测上行 →</span><b></b></em>
+<div><i>02</i><div><small>M01</small><h2>母机中继</h2><span id="relay">等待发现</span></div></div>
+<em><span>← 数据回传</span><b></b></em>
+<div><i>03</i><div><small id="slot">S01</small><h2>虚拟子机</h2><span id="end">等待发现</span></div></div>
+</section>
+<div class="layout">
+<section><div class="title"><h2>设备绑定</h2><span id="count"></span></div>
+<div class="tabs" id="nodes" aria-label="选择子机"></div>
+<dl><div><dt>发射端</dt><dd id="tx"></dd></div><div><dt>TX UID</dt><dd id="txuid"></dd></div>
+<div><dt>接收端</dt><dd id="rx"></dd></div><div><dt>RX UID</dt><dd id="rxuid"></dd></div></dl>
 <div class="actions"><button id="bind" disabled>绑定所选子机</button><button id="unbind" class="secondary" disabled>解绑</button></div>
-<p id="hint" role="status">点击「发现设备」读取模拟收发端信息。</p>
-<div class="uplink"><button id="pulse" class="secondary" disabled>发送上行检测脉冲</button><span id="echo">等待子机回读</span></div></section>
-<section class="picture"><div class="title"><h2>子机图像回传</h2><span id="frame">等待数据</span></div><div class="screen"><img id="pic" alt="由子机生成并经中继回传的编号测试画面" hidden><span id="blank">尚无回传画面</span></div>
-<div class="monitor"><span id="volume">累计 0 B</span><button id="toggle" class="secondary" disabled>暂停中继数据</button></div></section></div>
-<section class="quality"><div class="title"><h2>遥测检测</h2><span id="source">模拟接收端</span></div>
-<div class="metrics"><div><small>上行链路质量</small><b id="rq">—</b></div><div><small>下行链路质量</small><b id="tq">—</b></div><div><small>接收强度</small><b id="rssi">—</b></div><div><small>信噪比</small><b id="snr">—</b></div></div>
-<canvas id="trace" height="62" aria-label="最近 40 次收到的上行链路质量样本"></canvas><p>曲线显示最近 40 次收到的上行链路质量样本，纵轴 0–100%。</p></section>
-<details><summary>操作记录与组件版本</summary><ol id="events"></ol><p>ExpressLRS/Lua 7502ed2 · Lupa 2.8 / Lua 5.2 · OpenCV 5.1。绑定确认来自模拟 TX 与 RX 的独立 UID 回读。RSSI 与质量值由上游模拟器生成。</p></details>
+<p id="hint" role="status"></p>
+<div class="uplink"><button id="pulse" class="secondary" disabled>发送检测脉冲</button><span id="echo"></span></div>
+</section>
+<section class="picture"><div class="title"><h2>子机图像回传</h2><span id="frame"></span></div>
+<div class="screen"><img id="pic" alt="经中继回传的当前子机画面" hidden><span id="blank">尚无回传画面</span></div>
+<div class="monitor"><span id="volume"></span><button id="toggle" class="secondary" disabled>暂停中继数据</button></div>
+<div class="switches"><button role="switch" id="video" disabled>图传</button><button role="switch" id="telemetry" disabled>遥测</button><span id="crc"></span></div>
+</section></div>
+<section class="quality"><div class="title"><h2>遥测检测</h2><span id="source">虚拟接收端 · 非实测</span></div>
+<div class="metrics"><div><small>上行质量</small><b id="rq">—</b></div><div><small>下行质量</small><b id="tq">—</b></div><div><small>接收强度</small><b id="rssi">—</b></div><div><small>信噪比</small><b id="snr">—</b></div></div>
+<canvas id="trace" height="62" aria-label="最近 40 个上行质量样本"></canvas>
+<div class="monitor"><span>最近 40 个样本 · 上行质量 0–100%</span><span id="counters"></span></div></section>
+<section id="usbPanel" hidden><div class="title"><h2>USB 只读观测</h2><span>ts-usb · 与虚拟链路分开记录</span></div><div class="metrics" id="usbRows"></div></section>
+<details><summary>转发记录与组件版本</summary><ol id="events"></ol><p>ExpressLRS/Lua 7502ed2 · Lupa 2.8 / Lua 5.2 · OpenCV 5.1。往返时间仅覆盖母机进程到子机进程，包含本机调度开销。无线链路与实物性能待测。</p></details>
+<footer>凌渊计划，一种子母机空中信号中继系统　 /　 GPL-3.0-only</footer>
 </main></body></html>

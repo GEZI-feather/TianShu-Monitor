@@ -1,16 +1,81 @@
-# 天枢只读链路监视器 1.0.0
+![凌渊计划 · 由 FreeCAD 原生模型渲染的 D01 中继器](docs/images/cover.png)
 
-ESP32-S3 实验固件、USB 采集桥和可单独启动的 ExpressLRS 软件展台。支持 ELRS 2.4 GHz 接收端的 CRSF 串行状态观测。实机侧只读，软件模拟与硬件采集独立运行。固件没有遥控发射、自动驾驶或视频转发路径。
+# 凌渊计划，一种子母机空中信号中继系统
 
-## 能验证什么
+**[下载源码](https://github.com/GEZI-feather/TianShu-Monitor/archive/refs/tags/v1.1.0.zip)　·　[操作指南](docs/guide.md)　·　[中继协议](protocols/README.md)　·　[模型下载](hardware/D01/README.md)　·　[硬件接入](hardware/README.md)　·　[更新记录](CHANGELOG.md)**
 
-| 入口 | 数据来源 | 如何判断结果 |
-| --- | --- | --- |
-| 中继演示台 | 本机虚拟收发端与中继进程 | 先发现设备，再绑定。两端 UID 一致、有回读序号、画面序号递增。暂停后画面清空，恢复后继续递增 |
-| monitor.pyz | 无参数使用合成样本 | 样本标记 synthetic。S02 为 −78 dBm、8% 丢包、125 ms 往返。S03 只给出 −71 dBm，其余两项缺测 |
-| ESP32-S3 固件与采集桥 | 实验串口输入 | 状态帧通过校验后读出接收信号强度、链路质量与信噪比，USB 每 250 ms 报告一次。没有独立回显时不生成往返时间 |
+> [!IMPORTANT]
+> **此系统正处于前期开发试验阶段。大部分功能仍处于待测状态。**  
+> 当前可在电脑上演示虚拟绑定、检测信号上行、遥测与图像经母机进程回传。真实 ELRS 2.4 GHz 空口绑定、遥控转发、无线图传、空中两跳性能均待测。请勿将展台用作飞行控制设备。
 
-模拟数据不代表无线实测。接收信号强度 RSSI 以 dBm 表示，链路质量 LQ 以百分比表示，信噪比 SNR 以 dB 表示。LQ 不能替代端到端丢包率。此仓库不包含赛事组合版 EXE、真实设备配置或飞控指令。
+凌渊计划研究地面站如何通过一架母机，接收三架子机各自的链路状态和画面。当前版本使用三个本机进程复现通信过程。你可以轮流选中 **S01、S02、S03**，观察脉冲是否到达指定子机、图像是否来自当前会话，以及某条通道中断时另一条能否继续工作。
+
+## 第一次运行
+
+在 Windows x64 上安装 Python 3.12 x64，解压源码，双击 **`run-demo.cmd`**。首次启动会创建独立环境并安装依赖。浏览器打开 [本机中继实验台](http://127.0.0.1:8767/binding)，无需接收机、摄像头或开发板。
+
+1. **发现并绑定**　按「发现设备」，选择 S01，点击「绑定所选子机」。比较独立读回的 TX UID 与 RX UID。
+2. **检查转发**　发送检测脉冲，核对回读编号与本机往返时间。画面上的编号会随新帧递增。
+3. **模拟中断**　单独关闭图传，检查遥测计数是否继续增长。恢复图传后，再关闭遥测做反向验证。
+4. **切换子机**　解绑后选择 S02 或 S03。新会话从头计数，旧图像和回读记录清空。
+
+![实际浏览器截图，使用虚拟收发端与 OpenCV 测试卡](docs/images/console.png)
+
+*截图来自本机软件演示。UID 为临时模拟值，画面为合成测试卡。上、下行质量与接收强度由 ExpressLRS Lua 模拟器提供。*
+
+## 一次传输经过哪里
+
+```mermaid
+flowchart LR
+    G["地面站 · 浏览器与服务"] -->|检测编号| M["M01 · 母机中继进程"]
+    M -->|已绑定的端点| R["子机进程 · 三选一"]
+    R -->|编号回读 · 遥测 · JPEG| M
+    M -->|核对会话、序号和校验值| G
+    R --- S["S01 · S02 · S03"]
+```
+
+| 数据 | v1.1.0 的行为 | 可观察的结果 |
+|---|---|---|
+| 检测脉冲 | 按当前绑定对象发送随机编号，原路回读 | 机号、编号、本机进程往返毫秒数 |
+| 图像 | 转发测试卡或本地 MP4 / AVI 的抽样帧 | 帧号、CRC32、累计有效帧数和 JPEG 字节数 |
+| 遥测 | 与图传独立启停 | 上下行质量、接收强度、信噪比、最近 40 组上行质量 |
+| 只读观测 | 可选读取采集桥的 ts-usb 文件 | 独立显示 GM 与三条子机链路，缺失或过期显示空值 |
+| 异常输入 | 拒绝错机号、旧会话与重复序号，丢弃校验失败的图像 | 拒收计数增加，不复用旧画面 |
+
+**可选输入**　用自己的短片替代测试卡，或将采集桥文件作为独立观测源。启动前先退出旧展台。两个选项可以组合使用。
+
+```powershell
+.\run-demo.cmd --video ".\example.mp4"
+.\run-demo.cmd --observations ".\configs\monitor-data\links.local.json"
+.\run-demo.cmd --test
+```
+
+图像随浏览器采样请求转发，文件按帧读取并循环。播放速度取决于本机轮询与解码耗时。采集文件只读，虚拟子机选择不会更改 USB 设备映射。
+
+## D01 中继器外观
+
+| 斜视 · 外形与识别条 | 俯视 · 顶盖与标志 |
+|:---:|:---:|
+| ![中继器斜视渲染](elrs_demo/web/relay.png) | ![中继器俯视渲染](docs/images/top.png) |
+
+![中继器前侧低视角渲染](docs/images/front.png)
+
+**[FreeCAD 源模型](hardware/D01/凌渊LY－中继器概念外观.FCStd)　·　[STEP 交换文件](hardware/D01/凌渊LY－中继器概念外观.step)　·　[重建脚本](hardware/D01/重建.ps1)　·　[几何复核记录](hardware/D01/复开核查.json)**
+
+图片由 FreeCAD 复开的 67 个实体生成网格，再由 Blender 渲染，均为数字模型视图，非实拍。模型外廓为 140.44 × 96.17 × 32.82 mm。D01 仅展示外形与配色，内部为空间未划分的实心造型，无电路、接口、安装结构或防护设计。
+
+## 当前验证范围
+
+| 范围 | 状态 | 依据 |
+|---|---|---|
+| 三个虚拟端点轮换绑定、独立图传与遥测、断流恢复 | 软件通过 | [展台用例](elrs_demo/test_exhibit.py) · [转发用例](tests/test_forwarding.py) |
+| USB 文件读取、异常解析、断开重连 | 软件通过 | [桥接测试](tests/test_bridge.py)，串口由测试输入模拟 |
+| ESP32-S3 固件 | 已编译，实物待测 | [解析器测试](tests/decoder.cpp) · [台架计划](docs/bench.md) |
+| 外观模型 | 几何复核通过 | 两种文件均为 67 个有效实体，未检出体积重叠 |
+| 无线转发、距离、带宽、视频时延、功耗、温升及飞行可靠性 | **待测** | 需要按具体设备、固件和环境分别记录 |
+
+<details>
+<summary><b>展开查看手动安装、只读采集与 ESP32-S3 编译命令</b></summary>
 
 ## 离线演示和测试
 
@@ -21,7 +86,7 @@ Windows x64，Python 3.12。以下命令在源码根目录执行。首次安装�
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m unittest -v tests.test_bridge elrs_demo.test_exhibit
+.\.venv\Scripts\python.exe -m unittest -v tests.test_bridge elrs_demo.test_exhibit tests.test_forwarding
 .\.venv\Scripts\python.exe ground-station/build.py
 .\.venv\Scripts\python.exe build/monitor.pyz
 .\.venv\Scripts\python.exe -m elrs_demo --open
@@ -50,6 +115,12 @@ arduino-cli core install esp32:esp32@3.3.12 --additional-urls https://espressif.
 
 build.ps1 可传 -Cli 和 -Out，使用新临时构建目录，输出应用、分区、引导和合并镜像。native.cmd 需要 VS 2022 C++ Build Tools；其他平台可用 C++17 编译并运行 tests/decoder.cpp。编译与软件复验均可脱离实物进行。
 
-[台架 BOM 与接线](hardware/README.md) · [协议及缺测行为](protocols/README.md) · [联调、版本与回退](docs/bench.md) · [许可及组件](THIRD_PARTY.md)
+</details>
 
-[GitHub 源码与版本](https://github.com/GEZI-feather/TianShu-Monitor) · [GPL-3.0-only](LICENSE)
+## 参与开发
+
+请在 [Issues](https://github.com/GEZI-feather/TianShu-Monitor/issues) 说明版本、操作系统、输入来源、复现步骤、期望和实际结果。请用测试样本替代设备密钥、绑定短语、视频凭据与个人路径。接口变化请同时提供异常值和断流恢复用例。
+
+[操作与排障](docs/guide.md) · [验证方法](docs/validation.md) · [台架 BOM](hardware/README.md) · [第三方归属](THIRD_PARTY.md) · [GPL-3.0-only](LICENSE)
+
+Lingyuan Project · Experimental airborne relay demonstrator. Local virtual binding, independently switchable video and telemetry, and a read-only USB observation path. Radio and flight performance remain unverified.

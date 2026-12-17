@@ -11,6 +11,7 @@ WEB = Path(__file__).with_name("web")
 runtime = Exhibit()
 ticket = secrets.token_urlsafe(24)
 assets = {"/binding": ("binding.html", "text/html"), "/binding.js": ("binding.js", "text/javascript"),
+          "/relay.png": ("relay.png","image/png"),
           "/binding.css": ("binding.css", "text/css")}
 
 
