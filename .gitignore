@@ -1,0 +1,9 @@
+build/
+__pycache__/
+*.pyc
+.venv/
+monitor-data/
+*.local.json
+*.log
+wheels/
+configs/monitor-data/

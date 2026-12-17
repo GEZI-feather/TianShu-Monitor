@@ -1,0 +1,42 @@
+{
+  "version": "ts-monitor/1.0",
+  "source": "synthetic",
+  "ids": [
+    1,
+    2,
+    3,
+    4
+  ],
+  "video_slots": [
+    "front",
+    "down",
+    "side",
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "hops": {
+    "GM": {
+      "dbm": -53,
+      "loss_pct": 0.5,
+      "rtt_ms": 12
+    },
+    "S01": {
+      "dbm": -66,
+      "loss_pct": 1,
+      "rtt_ms": 22
+    },
+    "S02": {
+      "dbm": -78,
+      "loss_pct": 8,
+      "rtt_ms": 125
+    },
+    "S03": {
+      "dbm": -71
+    }
+  },
+  "route": {
+    "target": "S01",
+    "sysid": 2
+  }
+}

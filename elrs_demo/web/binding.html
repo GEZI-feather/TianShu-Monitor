@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>天枢 · 中继演示台</title><link rel="stylesheet" href="/binding.css"><script defer src="/binding.js"></script></head>
+<body><header><strong><i></i>凌渊天枢</strong><span>地面站 / 中继演示台</span></header>
+<main><div class="head"><div><h1>中继演示台</h1><p>ExpressLRS 官方 CRSF 模拟器 · 本机进程通信 · OpenCV 测试画面</p></div>
+<button id="scan" disabled>发现设备</button></div>
+<section class="route" aria-label="通信路径"><div><small>GCS</small><h2>地面站</h2><span id="ground">连接服务中</span></div><em>⇄</em>
+<div><small>M01</small><h2>母机中继</h2><span id="relay">等待发现</span></div><em>⇄</em>
+<div><small id="slot">S01</small><h2>虚拟收发端</h2><span id="end">等待发现</span></div></section>
+<div class="layout"><section><div class="title"><h2>设备绑定</h2><span id="count">0 个端点</span></div>
+<div class="tabs" id="nodes" aria-label="选择子机"></div><dl><div><dt>发射端</dt><dd id="tx">—</dd></div><div><dt>TX UID</dt><dd id="txuid">—</dd></div>
+<div><dt>接收端</dt><dd id="rx">—</dd></div><div><dt>RX UID</dt><dd id="rxuid">—</dd></div></dl>
+<div class="actions"><button id="bind" disabled>绑定所选子机</button><button id="unbind" class="secondary" disabled>解绑</button></div>
+<p id="hint" role="status">点击「发现设备」读取模拟收发端信息。</p>
+<div class="uplink"><button id="pulse" class="secondary" disabled>发送上行检测脉冲</button><span id="echo">等待子机回读</span></div></section>
+<section class="picture"><div class="title"><h2>子机图像回传</h2><span id="frame">等待数据</span></div><div class="screen"><img id="pic" alt="由子机生成并经中继回传的编号测试画面" hidden><span id="blank">尚无回传画面</span></div>
+<div class="monitor"><span id="volume">累计 0 B</span><button id="toggle" class="secondary" disabled>暂停中继数据</button></div></section></div>
+<section class="quality"><div class="title"><h2>遥测检测</h2><span id="source">模拟接收端</span></div>
+<div class="metrics"><div><small>上行链路质量</small><b id="rq">—</b></div><div><small>下行链路质量</small><b id="tq">—</b></div><div><small>接收强度</small><b id="rssi">—</b></div><div><small>信噪比</small><b id="snr">—</b></div></div>
+<canvas id="trace" height="62" aria-label="最近 40 次收到的上行链路质量样本"></canvas><p>曲线显示最近 40 次收到的上行链路质量样本，纵轴 0–100%。</p></section>
+<details><summary>操作记录与组件版本</summary><ol id="events"></ol><p>ExpressLRS/Lua 7502ed2 · Lupa 2.8 / Lua 5.2 · OpenCV 5.1。绑定确认来自模拟 TX 与 RX 的独立 UID 回读。RSSI 与质量值由上游模拟器生成。</p></details>
+</main></body></html>

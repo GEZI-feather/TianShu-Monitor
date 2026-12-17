@@ -1,0 +1,3 @@
+elrs_demo/upstream/** -text
+*.py -text
+*.json -text
