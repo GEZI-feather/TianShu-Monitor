@@ -1,0 +1,31 @@
+网络,起点,终点,元件与条件
+A_RX,R02 RP1 TX,R05 J1-11 GPIO18,串 R1 330Ω；仅核实 3.3V 非反相后接
+A_GND,R02 GND,R05 J1-22 GND,与信号成对布线
+A_5,P03 5V-A,R02 5V 和 GND,独立稳压；不并 ESP 的 5V
+GATE_A,R05 J1-4 GPIO4,SW1-A 常开触点至 GND,R2 10k 上拉至 3V3
+GATE_B,R05 J1-5 GPIO5,SW1-B 常开触点至 U1-1 /OE,R3 10k 拉高 GPIO5；R4 10k 独立拉高 U1-1
+DATA_B,R05 J1-10 GPIO17,U1-2 A,400000 反相 8N1 输出
+BUS,U1-4 Y,JR 标注 CRSF 的端子,串 R5 330Ω；不在 JR 引脚上供电
+SENSE,JR CRSF 端即 R5 下游,U2-2 A,确认电平再接；不直接进 ESP
+BIAS,JR CRSF 端即 R5 下游,GND,R6 47k 下拉；先检查反相空闲低电平
+SENSE_OUT,U2-4 Y,R05 J1-6 GPIO6,仅检查总线空闲
+SENSE_OE,U2-1 /OE,GND,常使能输入缓冲
+VCC,R05 J1-1 3V3,U1-5 和 U2-5,各自 100nF 到各自 3 脚
+GND,R05 J1-22 GND,U1-3 与 U2-3 及 JR GND,信号参考地；动力回路单独走线
+JR_RX,U2-4 Y,R05 J1-9 GPIO16,与 GPIO6 并联只读；反相回读和遥测
+A_RETURN,R05 J1-8 GPIO15,R02 RX,串 R7 330Ω；420000 非反相；禁止接第二个 TX
+TAP_A,R02 RX 及 GND,V07-E RXD 与 GND,3.3V 旁听；适配器 TX 和电源不接
+B_SOURCE,R15 独立传感器 TX 与 GND,R04 RX 及 GND,3.3V 420000 非反相；与 MAVLink 不共线
+USB,R05 USB-to-UART 口,PC,板载桥 115200 输出；不开 USB CDC
+B_POWER,P03 独立 8V 候选经保险及断电开关,R03 XT30,按原厂极性；严禁同时接 JR 正电源
+B_RX,P03 5V-B,R04 5V 和 GND,不与串口 VCC 并接
+WITNESS,R04 TX 与 GND,V07-D RXD 与 GND,3.3V 档；TXD VCC 5V 均不接
+FC_DATA,V08 已核实 TELEM TX 与 GND,V07-C RXD 与 GND,3.3V 115200 8N1；仅本方向
+FC_USB,V07-C USB,子 Air A,设对应飞控串口；不接飞控 RX
+CSI,V05 CSI,子 Air A CSI,断电确认排线方向
+RF,V03 及双天线,各 V01 USB,四端分别核对型号和供电
+ETH,母 Ground A eth0,母 Air B eth0,直连专用 /30；仅视频
+MAV_A,V07-A USB,母 Ground A USB,由 openhd_hop.py 独占
+MAV_B,V07-B USB,母 Air B USB,由 OpenHD Air B 飞控串口独占
+MAV_TX,V07-A TXD 与 GND,V07-B RXD 与 GND,均 3.3V 115200 8N1；不接反向和任何电源脚
+END,地 Ground B 本机输出,QOpenHD 或 ground-final 配置,同端口一次一个消费者

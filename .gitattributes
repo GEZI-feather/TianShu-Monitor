@@ -5,3 +5,4 @@ elrs_demo/upstream/** -text
 *.step -text
 *.png binary
 *.h264 binary
+*.pdf binary

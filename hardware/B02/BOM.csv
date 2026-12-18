@@ -1,0 +1,32 @@
+编号,位置,品名,参考型号或规格,数量,单位,接入说明,实物
+R01,地面,遥控器与首跳发射端,现有 ELRS 2.4 GHz 遥控器或 RadioMaster Boxer ELRS 版,1,套,配 R02；确认通道映射,UNKNOWN
+R02,母机,首跳接收机,RadioMaster RP1 V2 2.4 GHz UART CRSF,1,只,5V；TX 送通道，RX 收遥测,UNKNOWN
+R03,母机,第二跳发射模块,RadioMaster Ranger Micro 2.4 GHz 标准 JR,1,只,独立 XT30 供电；仅接 JR CRSF 和 GND,UNKNOWN
+R04,子机,第二跳接收机,RadioMaster RP1 V2 2.4 GHz UART CRSF,1,只,5V；TX 接见证器，RX 接遥测源,UNKNOWN
+R05,母机,转发板,ESP32-S3-DevKitC-1-N8 8MB Flash,1,块,板载 USB-UART；GPIO 见接线表,UNKNOWN
+R06,母机,三态缓冲,TI SN74LVC1G125DBVR SOT-23-5,2,只,U1 输出门控和 U2 总线监视,UNKNOWN
+R07,母机,转接小板,SOT-23-5 转 2.54mm 含短排针,2,块,检查脚序和焊接,UNKNOWN
+R08,母机,小信号电阻,10 kΩ 1%,3,只,按键上拉和两侧 OE 上拉,UNKNOWN
+R09,母机,串联电阻,330 Ω 1%,3,只,R1 R5 R7 各一只,UNKNOWN
+R09B,母机,下拉电阻,47 kΩ 1%,1,只,R6 防止空载时 U2 输入悬浮；装机核对偏置,UNKNOWN
+R10,母机,去耦电容,100 nF X7R ≥10V,2,只,U1 U2 各一只紧贴供电脚,UNKNOWN
+R11,母机,实体使能,双刀常开自复位按钮 2NO 非自锁,1,只,一刀接 GPIO4 一刀门控 OE,UNKNOWN
+R12,母机,转接线,标准 JR Micro 模块座转标号测试端子,1,套,不接模块仓电源；核对方向,UNKNOWN
+R13,母机,供电线,带保险和独立断电开关的 XT30 线束,1,套,按发射模块实物核对正负极,UNKNOWN
+R14,多处,匹配天线,ELRS 2.4 GHz 原配天线含各机型接头,4,套,含套装内天线；不重复采购,UNKNOWN
+R15,子机,仅发 CRSF 数据的测试传感器或已有飞控独立输出,3.3V 非反相 420000 可输出 0x08 0x07 或 0x1E,1,套,与 MAVLink 端口分离；只接传感器 TX 及 GND,UNKNOWN
+V01,子机与母机及地面,OpenHD 主机,Raspberry Pi 4 Model B 4GB,4,台,子 Air A／母 Ground A／母 Air B／地 Ground B,UNKNOWN
+V02,四节点,存储,microSD 32GB 或更高与读卡器,4,张,同版兼容 OpenHD 镜像；另备 1 个读卡器,UNKNOWN
+V03,四节点,数字链路网卡,ALFA AWUS036ACH RTL8812AU 核对 USB ID 和驱动,4,只,1 只每节点；不同修订不混用,UNKNOWN
+V04,四节点,原配射频负载,匹配 V03 的双天线套装,4,套,每只网卡两口均按原厂接妥,UNKNOWN
+V05,子机,摄像头,Pi Camera V2 IMX219 与 15 针 CSI 线,1,套,须镜像支持对应相机栈；可先用内置测试源,UNKNOWN
+V06,母机,单独有线跳线,Cat5e 或更高短网线,1,条,母机两板 eth0 直连；禁接公网,UNKNOWN
+V07,多处,3.3V TTL 串口适配器,Waveshare USB TO TTL (B) CH343G,5,只,母机两板各一只／子 Air A 采集飞控一只／子接收机见证一只／母回传旁听一只,UNKNOWN
+V08,子机,飞控数据源,既有 ArduPilot 飞控可配置的 3.3V UART,1,套,首测可改 MAVLink 测试源；不接动力,UNKNOWN
+P01,四节点,主机电源,Pi 4 合规 USB-C 独立电源 5.1V 3A,4,套,另核算网卡峰值；非机载电源方案,UNKNOWN
+P02,四节点,网卡独立供电,带独立电源且无反灌的兼容 USB 集线器,4,套,核对驱动和峰值；按实际需求配,UNKNOWN
+P03,台架,稳压源,带过流保护 5V 双路和可调 8V 单路,1,套,两个接收机各一路／Ranger 独立一路；按实物限流,UNKNOWN
+P04,台架,主控数据与供电,适配板载 USB-UART 的数据线和 PC,1,套,仅从单一 USB 入口给 ESP 供电,UNKNOWN
+T01,台架,测量,示波器和逻辑分析仪及万用表,1,套,数字采样建议 ≥20 MS/s；先验电平,UNKNOWN
+T02,台架,隔离,适用频段的屏蔽测试环境和独立急停,1,套,先分链路后并发；核对断电动作,UNKNOWN
+T03,台架,信号线,短双绞信号地线与绝缘针套,1,套,USB 串口按 3.3V 档；未用引脚绝缘,UNKNOWN

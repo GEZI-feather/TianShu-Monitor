@@ -1,3 +1,5 @@
+> **版本选择**　本页仅适用于旧版只读 monitor。B02 转发板使用不同固件与接口，请按 [B02 接线与测试](B02/README.md) 核对。
+
 # ESP32-S3 接入与接线图
 
 目标板为乐鑫 ESP32-S3-DevKitC-1 v1.1，8 MB Flash，板载 USB 转 UART 桥。ESP32-S3-DEVKITC-1-N8 为采购候选，实际丝印、模组、USB 口和 PCB 修订号须按实物确认。仅针对桌面监视，GPIO 不接图传、动力或任何执行器。板卡实物与接收机型号均为 UNKNOWN。

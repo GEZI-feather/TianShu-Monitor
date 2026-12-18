@@ -1,0 +1,12 @@
+{
+  "ground_ip": "192.168.241.1",
+  "air_ip": "192.168.241.2",
+  "ground_port": 18561,
+  "air_port": 18560,
+  "video_in": 5600,
+  "video_out": 5500,
+  "telemetry_in": 14550,
+  "sysid": 2,
+  "ssrc": null,
+  "serial_tx": "/dev/ttyACM0"
+}

@@ -1,3 +1,7 @@
+## 母机板间接口 v1.4
+
+[硬件手册](../hardware/B02/README.md) 定义 ly-b02/1（MCU 诊断）和 ly-ohd-b02/1（OpenHD 适配进程）。使用不同的进程和输出文件，不复用 ts-monitor/1.0 的模拟或 USB 标签。只有第二跳终端的独立日志可以作为空口收妥依据。
+
 # ts-monitor/1.0 数据契约
 
 ## 两跳接口 lingyuan-relay/1

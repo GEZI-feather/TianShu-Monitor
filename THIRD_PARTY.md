@@ -14,3 +14,7 @@ D01 外观的 FreeCAD 文件、STEP 交换件、造型规格、重建代码与�
 - [OpenHD](https://github.com/OpenHD/OpenHD) 是外部输入来源。项目独立实现 UDP 适配，没有打包 OpenHD 或 QOpenHD 程序。
 - [pymavlink](https://github.com/ArduPilot/pymavlink) 2.4.50、[fastcrc](https://github.com/overcat/fastcrc) 0.5.0 和 [lxml](https://github.com/lxml/lxml) 6.2.1 由用户环境安装，各自许可与通知见对应发行包。使用 ardupilotmega 方言解析报文。
 - configs/pattern.h264 为本项目制作的 320 × 180 静态色卡，由 OpenCV 绘制、PyAV 调用 libx264 编码。源码包不分发编码器。
+
+## B02 台架
+
+[上游交叉校验器](tests/check_elrs.py) 使用 --fetch 时从 ExpressLRS 官方仓库下载固定提交的串口解析和 CRC 文件到临时目录，先核验 SHA-256。上游源码适用其 [GPL 许可](https://github.com/ExpressLRS/ExpressLRS/blob/3.5.6/LICENSE)，不随本项目发布。台架的 OpenHD 与 ELRS 应由使用者另行安装，具体版本及参考源见 [接口依据](hardware/B02/依据.md)。构建固件所用 Arduino-ESP32、ESP-IDF 等外部组件遵循各自许可，GitHub 版本发布本项目源码和文档。

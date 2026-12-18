@@ -62,7 +62,7 @@ function show(d){
  document.querySelectorAll('.meter').forEach((m,i)=>{const n=d.channels?.[i];m.querySelector('strong').textContent=n??'—';m.querySelector('b').style.width=(n??0)*100/2047+'%'});
  const v=(n,u)=>n==null?'—':n+u;
  $('stats').innerHTML=[['上行质量',v(d.stats?.lq,'%')],['接收强度',v(d.stats?.dbm,' dBm')],['相对高度',v(d.altitude_m?.toFixed(1),' m')],['MAVLink 帧',d.mav_frames],['拒收包',d.reject],['发送错误',d.errors]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('');
- $('note').textContent='v1.3.0　前期开发试验阶段，大部分功能仍待测。'+(demo?' 所有输入均为合成样本。':' 输入来源需现场核实。')+' 计数单位为数据包。';
+ $('note').textContent='v1.4.0　前期开发试验阶段，大部分功能仍待测。'+(demo?' 所有输入均为合成样本。':' 输入来源需现场核实。')+' 计数单位为数据包。';
 }
 document.addEventListener('click',async e=>{
  const k=e.target.dataset.k;if(!k||busy)return;busy=true;generation++;

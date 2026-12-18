@@ -1,0 +1,5 @@
+{
+  "http":8786,
+  "routes":[{"slot":"S01","sysid":2,"video_in":5600,"video_out":15600,
+             "mav_in":14550,"mav_out":15550,"pt":96,"ssrc":null}]
+}

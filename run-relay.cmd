@@ -20,7 +20,7 @@ if exist "wheels\" (
 if "%~1"=="" (
   "%PY%" -m relay --demo --open
 ) else if /i "%~1"=="--test" (
-  "%PY%" -m unittest -v tests.test_openhd tests.test_relay
+  "%PY%" -m unittest -v tests.test_openhd tests.test_relay tests.test_hop
 ) else (
   "%PY%" -m relay %*
 )

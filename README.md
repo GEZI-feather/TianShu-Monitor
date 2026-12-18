@@ -2,7 +2,7 @@
 
 # 凌渊计划，一种子母机空中信号中继系统
 
-**[两跳中继](docs/relay.md)　·　[OpenHD 接入](docs/openhd.md)　·　[下载源码](https://github.com/GEZI-feather/TianShu-Monitor/archive/refs/tags/v1.3.0.zip)　·　[操作指南](docs/guide.md)　·　[中继协议](protocols/README.md)　·　[模型下载](hardware/D01/README.md)　·　[硬件接入](hardware/README.md)　·　[更新记录](CHANGELOG.md)**
+**[母机固件与接线](hardware/B02/README.md)　·　[复验方法](docs/verification-b02.md)　·　[模拟实验台](docs/relay.md)　·　[OpenHD 接入](docs/openhd.md)　·　[下载源码](https://github.com/GEZI-feather/TianShu-Monitor/archive/refs/tags/v1.4.0.zip)　·　[操作指南](docs/guide.md)　·　[中继协议](protocols/README.md)　·　[模型下载](hardware/D01/README.md)　·　[硬件接入](hardware/README.md)　·　[更新记录](CHANGELOG.md)**
 
 > [!IMPORTANT]
 > **此系统正处于前期开发试验阶段。大部分功能仍处于待测状态。**  
@@ -10,7 +10,21 @@
 
 凌渊计划研究地面站如何通过一架母机，接收三架子机各自的链路状态和画面。虚拟绑定展台使用三个本机进程复现通信过程。你可以轮流选中 **S01、S02、S03**，观察脉冲是否到达指定子机、图像是否来自当前会话，以及某条通道中断时另一条能否继续工作。
 
-## 两跳中继实验台　·　v1.3.0
+## B02　母机硬件接口　·　v1.4.0
+
+**[接线图 PDF](hardware/B02/台架接线图.pdf)　·　[物料表](hardware/B02/BOM.csv)　·　[固件构建](build-bridge.ps1)　·　[实物验收表](hardware/B02/验收记录.csv)**
+
+B02 面向单架子机、无动力台架。母机分别接入两对 ELRS 收发端和两套 OpenHD 链路。代码包含硬件输出，必须先核对电平、实体使能与回读线路。B01 原接线不能直接使用。
+
+| 数据流 | 实现 | 当前证据 |
+|---|---|---|
+| 地面 → 母机 → 子机 | [ESP32-S3 固件](firmware/mother_bridge/mother_bridge.ino) 校验 CRSF 0x16，受控送入第二跳发射模块，独立检查总线回读 | 固件已编译，串口与引脚使用主机测试替身 |
+| 子机 → 母机 → 手台 | [回传解析](firmware/mother_bridge/bridge.h) 筛选电池、升降率和姿态，发给第一跳接收机 | 三类帧通过上游 ExpressLRS 串口入口，损坏样本被拒收 |
+| 子机 → 母机 → 地面站 | [OpenHD 两端程序](openhd_hop.py) 通过独立网线传 H.264/RTP，通过单向串口传 MAVLink | 两进程 UDP 回环、虚拟串口及视频解码通过 |
+
+软件验证范围止于串口解析和视频解码。尚无真正装机、地面手台收妥、抗干扰能力或飞行可靠性证据。请按 [台架手册](hardware/B02/README.md) 分项验收。原只读监视器和下方纯软件展台仍可独立运行。
+
+## 两跳中继实验台　·　软件模拟
 
 **双击 `run-relay.cmd`**，选择 S01、S02 或 S03。观察每一包如何从源端经过母机到达接收端。暂停某一通道，检查其他三条路径是否继续工作。Windows x64 需 Python 3.12，首次启动联网安装依赖或使用本地 wheels。
 
@@ -56,7 +70,7 @@ flowchart LR
     R --- S["S01 · S02 · S03"]
 ```
 
-| 数据 | v1.3.0 的行为 | 可观察的结果 |
+| 数据 | v1.4.0 的行为 | 可观察的结果 |
 |---|---|---|
 | 检测脉冲 | 按当前绑定对象发送随机编号，原路回读 | 机号、编号、本机进程往返毫秒数 |
 | 图像 | 转发测试卡或本地 MP4 / AVI 的抽样帧 | 帧号、CRC32、累计有效帧数和 JPEG 字节数 |
@@ -126,7 +140,7 @@ py -3.12 -m venv .venv
 
 空端口表用于无设备检查。连续监视使用核对过的配置文件并去掉 --once。采集桥依赖 pyserial 3.5。生成的 links.local.json 兼容天枢地面站 2.1。随包提供独立展台，地面站 2.1 与赛事组合程序由对应项目提供。
 
-## 编译实验固件
+## 编译原只读监视固件
 
 已验证本地 Arduino CLI 1.6.0、Espressif Arduino 3.3.12-cn、ESP32-S3 8 MB Flash、USB CDC on boot 关闭。公开核心 3.3.12 可按下列命令准备，公开版与本机镜像的字节级一致性 UNKNOWN。已有同版工具链可直接执行 build.ps1。
 
