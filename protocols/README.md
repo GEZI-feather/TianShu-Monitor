@@ -1,5 +1,9 @@
 # ts-monitor/1.0 数据契约
 
+## 两跳接口 lingyuan-relay/1
+
+[两跳中继实验台](../docs/relay.md) 的 /status 提供分路接收状态。与 ts-monitor/1.0 的 USB 实物摘要独立，禁止将合成记录或本机 UDP 标成 ts-usb。
+
 ## 本机转发接口 v1.1
 
 GET /api/binding/state 读取当前会话，浏览器轮询驱动取样。POST /api/binding/action 校验同源与本次进程票据，仅接受固定的 action、slot 两个字段。scan 对应空 slot，其余操作使用 S01、S02、S03。bind、unbind、pulse、pause、resume 分别控制虚拟绑定、解绑、检测与整条链路。video_on、video_off、telemetry_on、telemetry_off 只控制当前绑定会话的转发。操作均限定在本机服务。

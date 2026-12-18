@@ -10,7 +10,7 @@ if defined TS_PYTHON (
 :ready
 set "PY=.ground\Scripts\python.exe"
 if not exist "%PY%" exit /b 2
-"%PY%" -c "from importlib.metadata import version;assert version('pymavlink')=='2.4.50' and version('lxml')=='6.2.1' and version('fastcrc')=='0.5.0'" 2>nul && goto start
+"%PY%" -c "from importlib.metadata import version;assert version('pyserial')=='3.5' and version('pymavlink')=='2.4.50' and version('lxml')=='6.2.1' and version('fastcrc')=='0.5.0'" 2>nul && goto start
 if exist "wheels\" (
   "%PY%" -m pip install --no-index --find-links wheels -r requirements-openhd.txt || exit /b 1
 ) else (

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>凌渊计划 · 两跳中继实验台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#14324a;font:15px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1190px;margin:auto;padding:0 32px}header{background:#0b2338;color:#fff;border-bottom:3px solid #42d6ba}
+nav,.bar,.metrics,.tabs,.nodes{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+nav{padding:20px 0;border-bottom:1px solid #ffffff20;letter-spacing:2px}nav span{color:#68dbca}
+#mode{letter-spacing:0;font-weight:600;font-size:14px;color:#86f2db}
+h1{font-size:29px;letter-spacing:1px;margin:0 0 5px}header .bar{padding:20px 0 23px}
+small{font-size:13px;color:#526b80}header small{color:#afc8da}h2{font-size:18px;margin:0}
+section{margin-top:20px;background:white;border-radius:15px;border:1px solid #d9e4eb;box-shadow:0 4px 18px #0b2c4206;padding:22px 26px}
+button{cursor:pointer;color:#25536c;background:#f0f5f8;font:600 14px inherit;font-family:inherit;font-weight:600;font-size:14px;border:1px solid #ccdae4;border-radius:7px;padding:7px 16px}
+button:hover{background:#d6eee9}button:disabled{cursor:default;opacity:.7}.tabs{gap:7px}.tabs button{background:#183951;color:white;border-color:#3e5d73}.tabs .active{background:#6de1c8;color:#0c3340;border-color:#6de1c8}
+.nodes{background:#eff6fa;padding:13px 20px;border-radius:10px;flex-wrap:nowrap;margin:16px 0}
+.nodes div{text-align:center}.nodes span{font-weight:700;font-size:17px;display:block}
+i{flex:1;height:2px;background:#6093ab;position:relative}i:after{content:"⇄";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#eff6fa;padding:0 10px;font-size:22px;color:#257589}
+.row{display:grid;align-items:center;grid-template-columns:2.1fr 1fr 1fr 1fr .9fr 82px;padding:11px 0;gap:8px;border-bottom:1px solid #e3ecf2;text-align:center}
+.row :first-child{text-align:left}.row:last-child{border:0;padding-bottom:0}.row strong{font-size:17px}
+.row small{display:block}.label{font-size:13px;color:#597387;padding:0 0 8px}
+em{font-size:13px;font-weight:600;font-style:normal;color:#637b89;background:#f0f5f7;padding:4px 10px;border-radius:5px;justify-self:center}
+.LIVE{background:#ddf8ee;color:#04664f}.STALE,.off{background:#fff1df;color:#9a5012}
+#meters{margin:16px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:9px 28px}.meter{display:flex;align-items:center;gap:10px;font:13px Consolas,monospace;color:#526779}
+.meter div{height:8px;background:#e4edf3;flex:1;border-radius:2px;overflow:hidden}.meter b{display:block;height:100%;background:#138f85}.meter strong{width:36px;text-align:right;color:#173a54}
+.metrics{padding-top:15px;border-top:1px solid #dce6ee}.metrics b{display:block;font-size:19px}
+footer{margin:18px 0 25px;color:#536c7e;font-size:13px}a{color:#186879}
+[hidden]{display:none!important}
+@media(max-width:720px){main{padding:0 12px}section{padding:15px 12px}h1{font-size:23px}nav{letter-spacing:0;font-size:13px}.nodes{padding:10px 5px;gap:4px}.nodes span{font-size:14px}i:after{padding:0 3px}#meters{grid-template-columns:repeat(2,1fr);gap:9px 14px}.row{grid-template-columns:1.45fr repeat(3,1fr);font-size:13px;gap:6px}.row strong{font-size:14px}.row em{grid-column:1;justify-self:start}.row button{grid-column:4;padding:4px}.label span:nth-child(n+5){display:none}.metrics div{width:28%}section .bar{gap:4px}.row small{font-size:11px}h2{font-size:16px}}
+</style>
+<header><main><nav><b>凌渊计划　<span>/　RELAY LAB</span></b><span id="mode">正在连接</span></nav>
+<div class="bar"><div><h1>两跳中继实验台</h1><small>OpenHD 数传与图传　 /　 ELRS 2.4 GHz 串行协议</small></div>
+<div class="tabs" id="slots" hidden><button data-k="S01">S01</button><button data-k="S02">S02</button><button data-k="S03">S03</button></div></div></main></header>
+<main><div id="board" hidden>
+<section><div class="bar"><h2>数据流向</h2><small id="id"></small></div>
+<div class="nodes"><div><span>地面站</span><small>GROUND</small></div><i></i><div><span>母机中继</span><small>RELAY</small></div><i></i><div><span id="target"></span><small>CHILD</small></div></div>
+<div class="row label"><span>通道与方向</span><span>源端发出</span><span>母机转发</span><span>终端收到</span><span>状态</span><span id="controls">模拟操作</span></div>
+<div id="rows"></div></section>
+<section><div class="bar"><h2>子机端通道回读</h2><small>CRSF 0x16　·　16 × 11 bit 原始值</small></div><div id="meters"></div><div class="metrics" id="stats"></div></section></div>
+<footer class="bar"><span id="note">正在获取本机接收状态</span><a href="/status">状态 JSON ↗</a></footer></main>
+<script>
+const $=id=>document.getElementById(id), lanes={rc:["遥控通道","地面 → 子机"],link:["链路统计","子机 → 地面"],mav:["飞控数传","子机 → 地面"],video:["数字图传","子机 → 地面"]};
+for(const [k,[name,desc]] of Object.entries(lanes)){
+ $('rows').insertAdjacentHTML('beforeend','<div class="row" id="'+k+'"><div><b>'+name+'</b><small>'+desc+'</small></div><strong></strong><strong></strong><strong></strong><em></em><button data-k="'+k+'">暂停</button></div>');
+}
+for(let i=1;i<=16;i++)$('meters').insertAdjacentHTML('beforeend','<div class="meter">CH'+String(i).padStart(2,"0")+'<div><b></b></div><strong></strong></div>');
+let busy=false,generation=0;
+function offline(){
+ $('board').hidden=$('slots').hidden=true;$('mode').textContent='服务离线';$('note').textContent='连接中断，已隐藏旧读数。';
+}
+function show(d){
+ const demo=d.source==='synthetic';$('board').hidden=false;$('slots').hidden=!demo;
+ $('mode').textContent=demo?'本机模拟　/　无射频发射':'本机 UDP　/　只读监视';
+ $('controls').textContent=demo?'模拟操作':'只读';
+ $('target').textContent='子机 '+d.slot;$('id').textContent='SYSID '+d.sysid+'　 /　 SSRC '+d.ssrc;
+ document.querySelectorAll('#slots button').forEach(b=>{b.className=b.dataset.k===d.slot?'active':'';b.disabled=b.className==='active'});
+ for(const k of Object.keys(lanes)){
+  const r=$(k),s=r.querySelector('em'),b=r.querySelector('button'),off=d.paused.includes(k);
+  r.querySelectorAll('strong').forEach((v,i)=>v.textContent=[d.sent,d.relay,d.received][i][k].toLocaleString('en-US'));
+  s.className=d.state[k];s.textContent={LIVE:'接收中',WAIT:'等待',STALE:'已中断'}[s.className];
+  b.hidden=!demo;b.textContent=off?'恢复':'暂停';b.className=off?'off':'';
+ }
+ document.querySelectorAll('.meter').forEach((m,i)=>{const n=d.channels?.[i];m.querySelector('strong').textContent=n??'—';m.querySelector('b').style.width=(n??0)*100/2047+'%'});
+ const v=(n,u)=>n==null?'—':n+u;
+ $('stats').innerHTML=[['上行质量',v(d.stats?.lq,'%')],['接收强度',v(d.stats?.dbm,' dBm')],['相对高度',v(d.altitude_m?.toFixed(1),' m')],['MAVLink 帧',d.mav_frames],['拒收包',d.reject],['发送错误',d.errors]].map(([a,b])=>'<div><small>'+a+'</small><b>'+b+'</b></div>').join('');
+ $('note').textContent='v1.3.0　前期开发试验阶段，大部分功能仍待测。'+(demo?' 所有输入均为合成样本。':' 输入来源需现场核实。')+' 计数单位为数据包。';
+}
+document.addEventListener('click',async e=>{
+ const k=e.target.dataset.k;if(!k||busy)return;busy=true;generation++;
+ try{const r=await fetch('/simulate',{method:'POST',body:k,headers:{'X-Lab':'__LAB__'},signal:AbortSignal.timeout(1800)});if(!r.ok)throw Error()}catch{offline()}finally{busy=false;generation++}
+});
+async function poll(){
+ const g=generation;
+ try{const r=await fetch('/status',{cache:'no-store',signal:AbortSignal.timeout(1800)});if(!r.ok)throw Error();const d=await r.json();if(g===generation&&!busy)show(d)}catch{offline()}
+ setTimeout(poll,200);
+}poll();
+</script></html>

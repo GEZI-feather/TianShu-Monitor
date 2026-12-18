@@ -2,7 +2,7 @@
 
 # 凌渊计划，一种子母机空中信号中继系统
 
-**[OpenHD 接入](docs/openhd.md)　·　[下载源码](https://github.com/GEZI-feather/TianShu-Monitor/archive/refs/tags/v1.2.0.zip)　·　[操作指南](docs/guide.md)　·　[中继协议](protocols/README.md)　·　[模型下载](hardware/D01/README.md)　·　[硬件接入](hardware/README.md)　·　[更新记录](CHANGELOG.md)**
+**[两跳中继](docs/relay.md)　·　[OpenHD 接入](docs/openhd.md)　·　[下载源码](https://github.com/GEZI-feather/TianShu-Monitor/archive/refs/tags/v1.3.0.zip)　·　[操作指南](docs/guide.md)　·　[中继协议](protocols/README.md)　·　[模型下载](hardware/D01/README.md)　·　[硬件接入](hardware/README.md)　·　[更新记录](CHANGELOG.md)**
 
 > [!IMPORTANT]
 > **此系统正处于前期开发试验阶段。大部分功能仍处于待测状态。**  
@@ -10,7 +10,19 @@
 
 凌渊计划研究地面站如何通过一架母机，接收三架子机各自的链路状态和画面。虚拟绑定展台使用三个本机进程复现通信过程。你可以轮流选中 **S01、S02、S03**，观察脉冲是否到达指定子机、图像是否来自当前会话，以及某条通道中断时另一条能否继续工作。
 
-## OpenHD 地面接入　·　v1.2.0
+## 两跳中继实验台　·　v1.3.0
+
+**双击 `run-relay.cmd`**，选择 S01、S02 或 S03。观察每一包如何从源端经过母机到达接收端。暂停某一通道，检查其他三条路径是否继续工作。Windows x64 需 Python 3.12，首次启动联网安装依赖或使用本地 wheels。
+
+![两跳实验台，合成输入的实际浏览器截图](docs/images/relay.png)
+
+- **地面 → 母机 → 子机**　按 CRSF 0x16 转发 16 个通道的二进制帧，在子机监视端解包回读。
+- **子机 → 母机 → 地面**　回传 CRSF 链路统计、OpenHD 格式的 MAVLink 遥测和 H.264/RTP 视频。飞控数传按 SYSID 检查，视频独立锁定 SSRC。
+- **实机边界**　两个跳段均使用本机 UDP。支持采样文件和只读串口输入，不向发射模块、飞控或其他实物写入控制数据。射频中继与空中两跳仍需硬件验证。
+
+[配置与协议](docs/relay.md) · [两跳复验](tests/check_relay.py) · [异常测试](tests/test_relay.py) · [配置样例](configs/relay.example.json)
+
+## OpenHD 地面接入
 
 **只看演示**　在安装 Python 3.12 x64 的 Windows 上双击 `run-openhd.cmd`。首次安装依赖需联网或自备 wheels。浏览器每 24 秒循环一次，先断开 S01 图传，再断开 GM 心跳。观察另一条通道继续计数，以及恢复后接收端是否重新收包。
 
@@ -44,7 +56,7 @@ flowchart LR
     R --- S["S01 · S02 · S03"]
 ```
 
-| 数据 | v1.2.0 的行为 | 可观察的结果 |
+| 数据 | v1.3.0 的行为 | 可观察的结果 |
 |---|---|---|
 | 检测脉冲 | 按当前绑定对象发送随机编号，原路回读 | 机号、编号、本机进程往返毫秒数 |
 | 图像 | 转发测试卡或本地 MP4 / AVI 的抽样帧 | 帧号、CRC32、累计有效帧数和 JPEG 字节数 |
@@ -78,6 +90,7 @@ flowchart LR
 
 | 范围 | 状态 | 依据 |
 |---|---|---|
+| 两跳实验台 S01 至 S03 轮测 | 软件通过 | 570 个包逐字节核对，30 帧视频解码，硬件待测 |
 | 三个虚拟端点轮换绑定、独立图传与遥测、断流恢复 | 软件通过 | [展台用例](elrs_demo/test_exhibit.py) · [转发用例](tests/test_forwarding.py) |
 | OpenHD 格式的本机 UDP 转发 | 软件通过 | 两路共 140 包逐字节一致，接收端解码 20 帧合成测试卡。OpenHD 设备接入待测 |
 | USB 文件读取、异常解析、断开重连 | 软件通过 | [桥接测试](tests/test_bridge.py)，串口由测试输入模拟 |

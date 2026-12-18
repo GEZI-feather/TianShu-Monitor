@@ -25,7 +25,7 @@ flowchart LR
 | 指定 --config | 同机回环 UDP | 用户配置的同机播放器与地面站 | 示例为 http://127.0.0.1:8784 |
 | 双击 run-demo.cmd | 虚拟 ELRS 绑定与 JPEG 演示 | 展台进程 | 独立运行，不连接 OpenHD |
 
-Windows x64 推荐 Python 3.12。首次运行启动器自动在 .ground 安装 [专用依赖](../requirements-openhd.txt)。离线环境在根目录 wheels 中放齐该文件中的三个匹配 wheel。Ctrl+C 停止服务。演示不读取 USB 文件，不占用示例固定端口。24 秒一轮，6 至 11 秒停 S01 视频，14 至 20 秒停 GM 心跳。演示静态测试卡循环发包，屏幕仅展示链路状态。
+Windows x64 推荐 Python 3.12。首次运行启动器自动在 .ground 安装 [专用依赖](../requirements-openhd.txt)。离线环境在根目录 wheels 中放齐该文件中的四个匹配 wheel。Ctrl+C 停止服务。演示不读取 USB 文件，不占用示例固定端口。24 秒一轮，6 至 11 秒停 S01 视频，14 至 20 秒停 GM 心跳。演示静态测试卡循环发包，屏幕仅展示链路状态。
 
 ```powershell
 .\run-openhd.cmd

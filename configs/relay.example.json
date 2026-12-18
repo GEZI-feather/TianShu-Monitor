@@ -1,0 +1,11 @@
+{
+  "http": 8785,
+  "rc_in": 18116,
+  "link_in": 18114,
+  "route": {
+    "slot": "S01", "sysid": 2,
+    "video_in": 5600, "video_out": 15600,
+    "pt": 96, "ssrc": 7301,
+    "mav_in": 14550, "mav_out": 15550
+  }
+}
